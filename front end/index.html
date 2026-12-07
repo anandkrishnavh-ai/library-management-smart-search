@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Community Library — Ledger &amp; Catalog</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <div class="library-container">
+    <!-- Header -->
+    <header class="library-header">
+      <div class="brand-group">
+        <span class="brand-icon">📖</span>
+        <div>
+          <h1>The Community Library</h1>
+          <p class="subtitle">A quiet place for books and records</p>
+        </div>
+      </div>
+      <div class="user-actions" style="display: flex; align-items: center; gap: 12px;">
+        <div class="librarian-badge">
+          <span>Logged in as Librarian</span>
+        </div>
+        <button id="logoutBtn" class="btn-secondary" style="padding: 6px 14px; font-size: 0.8rem; cursor: pointer;">Sign Out</button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="library-tabs">
+      <button class="tab-btn active" data-tab="catalog">Book Catalog</button>
+      <button class="tab-btn" data-tab="members">Members</button>
+      <button class="tab-btn" data-tab="circulation">Issue / Return</button>
+      <button class="tab-btn" data-tab="history">Issue History</button>
+      <button class="tab-btn" data-tab="reservations">Reservation Queue</button>
+      <button class="tab-btn" data-tab="greedy">Purchase Planner</button>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="library-content">
+
+      <!-- TAB 1: CATALOG & SMART SEARCH -->
+      <section id="catalog" class="tab-section active">
+        <div class="section-toolbar">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="catalogSearch" placeholder="Search by title, author, category, or ID..." />
+          </div>
+          <button class="btn-primary" id="openAddBookModal">+ Add New Book</button>
+        </div>
+
+        <div id="bookLoadingMsg" class="loading-msg">Loading books…</div>
+        <div id="bookEmptyMsg" class="empty-msg" style="display:none;">No books found.</div>
+
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Author</th>
+                <th>Category</th>
+                <th>Purchase Price</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="bookTableBody">
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 2: MEMBERS -->
+      <section id="members" class="tab-section">
+        <div class="section-toolbar">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="memberSearch" placeholder="Search members by name, ID, email, or phone..." />
+          </div>
+          <button class="btn-primary" id="openAddMemberModal">+ Register Member</button>
+        </div>
+
+        <div id="memberLoadingMsg" class="loading-msg">Loading members…</div>
+        <div id="memberEmptyMsg" class="empty-msg" style="display:none;">No members registered.</div>
+
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr>
+                <th>Member ID</th>
+                <th>Full Name</th>
+                <th>Email Address</th>
+                <th>Phone</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="memberTableBody">
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: CIRCULATION (ISSUE / RETURN) -->
+      <section id="circulation" class="tab-section">
+        <div class="grid-two-col">
+          <div class="form-card">
+            <h3>Issue a Book</h3>
+            <p class="form-hint">Record an active book handover to a registered member.</p>
+            <div class="input-group">
+              <label>Book ID</label>
+              <input type="number" id="issueBookId" placeholder="e.g. 103" />
+            </div>
+            <div class="input-group">
+              <label>Member ID</label>
+              <input type="number" id="issueMemberId" placeholder="e.g. 201" />
+            </div>
+            <div class="input-group">
+              <label>Issue Date</label>
+              <input type="text" id="issueDate" placeholder="DD-MM-YYYY" />
+            </div>
+            <div id="issueMsg" class="form-msg" style="display:none;"></div>
+            <button class="btn-primary full-width" id="submitIssueBtn">Confirm Issue</button>
+          </div>
+
+          <div class="form-card">
+            <h3>Return a Book</h3>
+            <p class="form-hint">Process a returned book back into shelf availability.</p>
+            <div class="input-group">
+              <label>Book ID</label>
+              <input type="number" id="returnBookId" placeholder="e.g. 103" />
+            </div>
+            <div class="input-group">
+              <label>Return Date</label>
+              <input type="text" id="returnDate" placeholder="DD-MM-YYYY" />
+            </div>
+            <div id="returnMsg" class="form-msg" style="display:none;"></div>
+            <button class="btn-secondary full-width" id="submitReturnBtn">Confirm Return</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: ISSUE HISTORY -->
+      <section id="history" class="tab-section">
+        <div class="section-toolbar">
+          <h3>Issue &amp; Return History</h3>
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="historySearch" placeholder="Search by book ID, member ID, or title…" />
+          </div>
+        </div>
+
+        <div id="historyLoadingMsg" class="loading-msg">Loading history…</div>
+        <div id="historyEmptyMsg" class="empty-msg" style="display:none;">No issue records found.</div>
+
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr>
+                <th>Issue ID</th>
+                <th>Book</th>
+                <th>Member</th>
+                <th>Issue Date</th>
+                <th>Return Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody">
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 5: RESERVATIONS QUEUE -->
+      <section id="reservations" class="tab-section">
+        <div class="section-toolbar">
+          <h3>Waiting Queue (FIFO)</h3>
+          <button class="btn-primary" id="openReserveModal">+ New Reservation</button>
+        </div>
+
+        <div id="reservationLoadingMsg" class="loading-msg">Loading reservations…</div>
+        <div id="reservationEmptyMsg" class="empty-msg" style="display:none;">No active reservations.</div>
+
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr>
+                <th>Queue #</th>
+                <th>Reservation ID</th>
+                <th>Member Name</th>
+                <th>Member ID</th>
+                <th>Book</th>
+                <th>Reserved On</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="reservationTableBody">
+            </tbody>
+          </table>
+        </div>
+      </section>
+      
+                 <!-- TAB 6: PURCHASE PLANNER -->
+      <section id="greedy" class="tab-section">
+        <div class="section-toolbar">
+          <h3>Purchase Planner</h3>
+        </div>
+
+        <div class="input-group planner-budget-group">
+          <label for="plannerBudget">Available Budget (₹)</label>
+          <input
+            type="number"
+            id="plannerBudget"
+            min="1"
+            step="0.01"
+            placeholder="Enter your budget"
+          />
+        </div>
+
+        <div class="section-toolbar">
+          <div>
+            <h3>Select Books</h3>
+            <p>Purchase prices are taken from the catalog. Priority is calculated from borrowing activity over the last six months.</p>
+          </div>
+        </div>
+
+        <div id="plannerLoadingMsg" class="loading-msg">Loading books…</div>
+        <div id="plannerEmptyMsg" class="empty-msg" style="display:none;">No books available.</div>
+
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr>
+                <th>Select</th>
+                <th>Book ID</th>
+                <th>Title</th>
+                <th>Author</th>
+                <th>Purchase Price (₹)</th>
+                <th>Borrowed (Last 6 Months)</th>
+                <th>Priority</th>
+              </tr>
+            </thead>
+            <tbody id="plannerBookTableBody"></tbody>
+          </table>
+        </div>
+
+        <div style="margin-top: 20px;">
+          <button class="btn-primary" id="runGreedyPlannerBtn">
+            Generate Purchase Plan
+          </button>
+        </div>
+
+        <div id="plannerErrorMsg" class="error-msg" style="display:none;"></div>
+
+        <div id="plannerResults" style="display:none;">
+          <div class="section-toolbar" style="margin-top: 28px;">
+            <h3>Purchase Plan Results</h3>
+          </div>
+
+          <div id="plannerSummary"></div>
+
+          <h4>Selected Books</h4>
+          <div id="plannerSelectedBooks"></div>
+
+          <h4>Skipped Books</h4>
+          <div id="plannerSkippedBooks"></div>
+
+          <p id="plannerNote"></p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ═══════════════════════════ MODALS ═══════════════════════════ -->
+
+  <!-- Modal: Add Book -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" id="bookModal">
+      <h3>Add a Book to Ledger</h3>
+      <div class="input-group"><label>Title <span class="required">*</span></label><input type="text" id="newBookTitle" placeholder="Book title"></div>
+      <div class="input-group"><label>Author <span class="required">*</span></label><input type="text" id="newBookAuthor" placeholder="Author name"></div>
+      <div class="input-group"><label>Category</label><input type="text" id="newBookCategory" placeholder="e.g. Fiction, Science"></div>
+      <div class="input-group"><label>Purchase Price (₹) <span class="required">*</span></label><input type="number" id="newBookPrice" min="0.01" step="0.01" placeholder="e.g. 350.00"></div>
+      <div id="addBookMsg" class="form-msg" style="display:none;"></div>
+      <div class="modal-actions">
+        <button class="btn-text" id="closeModalBtn">Cancel</button>
+        <button class="btn-primary" id="saveBookBtn">Save Book</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Edit Book -->
+  <div class="modal-backdrop" id="editModalBackdrop">
+    <div class="modal" id="editBookModal">
+      <h3>Edit Book</h3>
+      <div class="input-group"><label>Book ID</label><input type="text" id="editBookId" disabled></div>
+      <div class="input-group"><label>Title <span class="required">*</span></label><input type="text" id="editBookTitle"></div>
+      <div class="input-group"><label>Author <span class="required">*</span></label><input type="text" id="editBookAuthor"></div>
+      <div class="input-group"><label>Category</label><input type="text" id="editBookCategory"></div>
+      <div class="input-group"><label>Purchase Price (₹) <span class="required">*</span></label><input type="number" id="editBookPrice" min="0.01" step="0.01"></div>
+      <div id="editBookMsg" class="form-msg" style="display:none;"></div>
+      <div class="modal-actions">
+        <button class="btn-text" id="closeEditModalBtn">Cancel</button>
+        <button class="btn-primary" id="updateBookBtn">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add Member -->
+  <div class="modal-backdrop" id="addMemberModalBackdrop">
+    <div class="modal" id="addMemberModal">
+      <h3>Register New Member</h3>
+      <div class="input-group"><label>Full Name <span class="required">*</span></label><input type="text" id="newMemberName" placeholder="Full name"></div>
+      <div class="input-group"><label>Email</label><input type="email" id="newMemberEmail" placeholder="email@example.com"></div>
+      <div class="input-group"><label>Phone</label><input type="text" id="newMemberPhone" placeholder="Phone number"></div>
+      <div id="addMemberMsg" class="form-msg" style="display:none;"></div>
+      <div class="modal-actions">
+        <button class="btn-text" id="closeAddMemberModalBtn">Cancel</button>
+        <button class="btn-primary" id="saveMemberBtn">Register</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Edit Member -->
+  <div class="modal-backdrop" id="editMemberModalBackdrop">
+    <div class="modal" id="editMemberModal">
+      <h3>Edit Member</h3>
+      <div class="input-group"><label>Member ID</label><input type="text" id="editMemberId" disabled></div>
+      <div class="input-group"><label>Full Name <span class="required">*</span></label><input type="text" id="editMemberName"></div>
+      <div class="input-group"><label>Email</label><input type="email" id="editMemberEmail"></div>
+      <div class="input-group"><label>Phone</label><input type="text" id="editMemberPhone"></div>
+      <div id="editMemberMsg" class="form-msg" style="display:none;"></div>
+      <div class="modal-actions">
+        <button class="btn-text" id="closeEditMemberModalBtn">Cancel</button>
+        <button class="btn-primary" id="updateMemberBtn">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add Reservation -->
+  <div class="modal-backdrop" id="reserveModalBackdrop">
+    <div class="modal" id="reserveModal">
+      <h3>Add Reservation</h3>
+      <p class="form-hint">Reserve a book for a member. The member will be queued in FIFO order.</p>
+      <div class="input-group"><label>Member ID <span class="required">*</span></label><input type="number" id="reserveMemberId" placeholder="e.g. 201"></div>
+      <div class="input-group"><label>Book ID <span class="required">*</span></label><input type="number" id="reserveBookId" placeholder="e.g. 103"></div>
+      <div id="reserveMsg" class="form-msg" style="display:none;"></div>
+      <div class="modal-actions">
+        <button class="btn-text" id="closeReserveModalBtn">Cancel</button>
+        <button class="btn-primary" id="saveReservationBtn">Add to Queue</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

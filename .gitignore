@@ -1,0 +1,26 @@
+# Python virtual environment and generated files
+.venv/
+__pycache__/
+*.py[cod]
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Compiled C binaries and object files
+library
+library_dsa
+main.o
+mysql_test
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+
+# Local backups and temporary recovery copies
+*.backup
+*.backup*
+*.bak
+main.c.checkpoint_*
